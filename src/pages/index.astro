@@ -1,9 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-// Pull live GitHub data at build time so stats and star counts stay current.
-let publicRepos = 12;
-const starsMap: Record<string, number> = {};
+// Pull live GitHub data at build time so the repo count stays current.
+let publicRepos = 13;
 try {
   const userRes = await fetch('https://api.github.com/users/PX-VOID', {
     headers: { 'User-Agent': 'void-portfolio' },
@@ -12,27 +11,14 @@ try {
     const u = (await userRes.json()) as { public_repos?: number };
     if (typeof u.public_repos === 'number') publicRepos = u.public_repos;
   }
-  const reposRes = await fetch('https://api.github.com/users/PX-VOID/repos?per_page=100', {
-    headers: { 'User-Agent': 'void-portfolio' },
-  });
-  if (reposRes.ok) {
-    const repos = (await reposRes.json()) as Array<{ name: string; stargazers_count: number }>;
-    for (const r of repos) starsMap[String(r.name).toLowerCase()] = r.stargazers_count;
-  }
 } catch {
-  // Fall back to the hardcoded values above.
+  // Fall back to the hardcoded value above.
 }
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 const asset = (p: string) => `${BASE === '/' ? '' : BASE}/${p}`;
 
-const stats = [
-  { value: publicRepos, suffix: '', label: 'public repos', note: 'shipped and inspectable' },
-  { value: 3, suffix: '', label: 'local agents', note: 'Emma · Luna · Aqua' },
-  { value: 13, suffix: '+', label: 'AI providers', note: 'audited by modeldoctor' },
-  { value: 4, suffix: '', label: 'memory tiers', note: 'inside Emma' },
-];
-
+// ---------- skills ----------
 const skills = [
   {
     glyph: '◈',
@@ -62,7 +48,7 @@ const skills = [
     ],
     proof: [
       ['Nebula', 'https://github.com/PX-VOID/nebula-gtk'],
-      ['personal OS', 'https://github.com/PX-VOID/void'],
+      ['X5 workstation', 'https://github.com/PX-VOID/X5-workstation'],
     ],
   },
   {
@@ -94,7 +80,7 @@ const skills = [
     proof: [
       ['this site', 'https://github.com/PX-VOID/void'],
       ['DevPair', 'https://github.com/PX-VOID/dev-pair'],
-      ['ntxt', 'https://github.com/PX-VOID'],
+      ['Score AI', 'https://github.com/PX-VOID/score-frontend'],
     ],
   },
   {
@@ -103,11 +89,14 @@ const skills = [
     desc: 'Rust and GTK when the job needs a native process, not another Electron window.',
     items: [
       ['Rust', 'working', 3],
+      ['Kotlin / Android', 'working', 3],
       ['GTK 4 / libadwaita', 'working', 3],
       ['XBPS integration', 'working', 3],
-      ['Process + snapshot control', 'working', 3],
     ],
-    proof: [['Nebula', 'https://github.com/PX-VOID/nebula-gtk']],
+    proof: [
+      ['Nebula', 'https://github.com/PX-VOID/nebula-gtk'],
+      ['X5 workstation', 'https://github.com/PX-VOID/X5-workstation'],
+    ],
   },
   {
     glyph: '⌬',
@@ -124,11 +113,25 @@ const skills = [
       ['Aqua', 'https://github.com/PX-VOID/aqua'],
     ],
   },
+  {
+    glyph: '⬡',
+    title: 'Hardware + embedded',
+    desc: 'Small devices that do real work: OLED interfaces, Wi-Fi managers, audio streaming and robot faces on a microcontroller.',
+    items: [
+      ['ESP32 / Arduino', 'working', 3],
+      ['I²C / SPI peripherals', 'working', 3],
+      ['Bluetooth audio', 'working', 3],
+      ['Raspberry Pi / LoRa', 'familiar', 2],
+    ],
+    proof: [['VOID READER v3', 'https://github.com/PX-VOID/void-reader']],
+  },
 ];
 
 const toolbox = [
   'Python',
   'Rust',
+  'Kotlin',
+  'C++',
   'JavaScript',
   'TypeScript',
   'Bash',
@@ -145,72 +148,76 @@ const toolbox = [
   'Astro',
   'Tailwind',
   'HTMX',
+  'PySide6',
   'Ollama',
   'ChromaDB',
   'ONNX',
   'Vosk',
   'Piper',
+  'Chatterbox TTS',
+  'OpenTelemetry',
   'WebRTC',
+  'Groq',
   'GTK 4',
   'libadwaita',
   'XBPS',
   'runit',
   'Btrfs',
+  'Waypoint',
   'Docker',
+  'Proot / Alpine',
   'ESP32',
   'Arduino',
   'Raspberry Pi',
   'LoRa',
 ];
 
+// ---------- systems (horizontal scroll) ----------
 const systems = [
   {
     n: '01',
     name: 'Emma',
     kind: 'personal AI OS',
     status: 'active',
-    desc: 'Planning, scheduling, voice and a 4-tier memory. The interface to a local AI ecosystem, not another chat window.',
+    desc: 'Planning, scheduling, tasks, reminders and voice around a 4-tier memory. The interface to a local AI ecosystem, not another chat window.',
     points: [
       '4-tier memory: working → episodic → semantic → archive',
-      'Offline voice loop with Vosk + Piper',
-      'FastAPI orchestration over Ollama',
+      'Wake word "hey emma" over Vosk + Chatterbox TTS',
+      'PySide6 desktop GUI + CLI over FastAPI',
       'MIT licensed, inspectable end to end',
     ],
     stack: ['Python', 'FastAPI', 'Ollama', 'Vosk', 'SQLite'],
     url: 'https://github.com/PX-VOID/emma',
-    stars: 3,
   },
   {
     n: '02',
     name: 'Luna',
     kind: 'coding agent',
     status: 'active',
-    desc: 'A coding and software-engineering agent built around how I actually work: tool calling, session state, local-first.',
+    desc: 'An opencode-style CLI coding assistant built around how I actually work: tool calling, session state, local-first.',
     points: [
-      'Tool calling + agent orchestration',
-      'Persistent sessions with SQLAlchemy',
-      'Provider-agnostic model configuration',
-      'MIT licensed',
+      'Tool calling: file ops, shell, search, grep, LSP',
+      'SQLite sessions that resume where you left off',
+      'Ollama, OpenAI, Anthropic — one interface',
+      'Rich TUI + OpenTelemetry tracing',
     ],
-    stack: ['Python', 'SQLAlchemy', 'LLM APIs'],
+    stack: ['Python', 'SQLAlchemy', 'Rich', 'LLM APIs'],
     url: 'https://github.com/PX-VOID/luna',
-    stars: 2,
   },
   {
     n: '03',
     name: 'Aqua',
     kind: 'research + study',
     status: 'active',
-    desc: 'Research and study assistant: quizzes, knowledge capture and literature review, hosted locally and privacy-first.',
+    desc: 'Research and study assistant: quizzes, flashcards, spaced repetition, literature review and web search, hosted locally and privacy-first.',
     points: [
-      'Document ingestion + chunking',
-      'Vector search with ChromaDB',
-      'Quiz + recall generation',
-      'ONNX local inference',
+      'PDF ingestion + ChromaDB vector search',
+      'DuckDuckGo search with no API key',
+      'Quiz, flashcard and citation generation',
+      'SQLite state, local embeddings',
     ],
-    stack: ['Python', 'ChromaDB', 'ONNX'],
+    stack: ['Python', 'FastAPI', 'ChromaDB', 'ONNX'],
     url: 'https://github.com/PX-VOID/aqua',
-    stars: 2,
   },
   {
     n: '04',
@@ -220,16 +227,75 @@ const systems = [
     desc: 'A native GTK4/libadwaita frontend for XBPS, with Waypoint/Btrfs snapshots so package changes are reversible.',
     points: [
       'Rust + GTK 4 / libadwaita',
-      'Wraps XBPS transactions',
-      'Waypoint / Btrfs snapshot + rollback',
+      'Wraps XBPS transactions with DBus + Polkit',
+      'Waypoint / Btrfs snapshot before upgrades',
       'Designed for Void Linux',
     ],
     stack: ['Rust', 'GTK 4', 'libadwaita', 'XBPS', 'Btrfs'],
     url: 'https://github.com/PX-VOID/nebula-gtk',
-    stars: 2,
   },
   {
     n: '05',
+    name: 'X5',
+    kind: 'partial OS for Android',
+    status: 'released',
+    desc: 'A lightweight Linux-style dev environment for restricted Android 8+ devices. One ~5.24 MiB APK, arm64 only, no root.',
+    points: [
+      'Tiling window manager + POSIX shell + file managers',
+      'proot Alpine tools on demand: git, nano, Python',
+      'Snapshots with self-heal + git device sync',
+      'Optional AI harnesses: OpenCode, Freebuff, Luna-ready',
+    ],
+    stack: ['Kotlin', 'Rust', 'Android', 'proot', 'Alpine'],
+    url: 'https://github.com/PX-VOID/X5-workstation',
+  },
+  {
+    n: '06',
+    name: 'VOID READER',
+    kind: 'ESP32 hardware',
+    status: 'v3',
+    desc: 'A pocket-sized ESP32 speed reader, music player, wireless SD card manager and desk companion robot.',
+    points: [
+      'RSVP reader: one word at a time on a 128×64 OLED',
+      'Soft AP web UI to upload books and MP3s',
+      'Bluetooth MP3 streaming from microSD',
+      '17 robot face expressions, 11-parameter pose system',
+    ],
+    stack: ['C++', 'ESP32', 'Arduino', 'SSD1306', 'A2DP'],
+    url: 'https://github.com/PX-VOID/void-reader',
+  },
+  {
+    n: '07',
+    name: 'modeldoctor',
+    kind: 'AI provider audit',
+    status: 'shipped',
+    desc: 'Probe any AI provider key: list every accessible model with context and pricing, then verify each one with a live 1-token call.',
+    points: [
+      '14 providers incl. OpenAI, Anthropic, Gemini, Ollama',
+      'Live latency + test-cost estimates',
+      'CLI and local web UI',
+      'Keys stay between you and the provider',
+    ],
+    stack: ['Node.js', 'CLI', 'REST', 'Web UI'],
+    url: 'https://github.com/PX-VOID/modeldoctor',
+  },
+  {
+    n: '08',
+    name: 'DevPair',
+    kind: 'realtime collaboration',
+    status: 'shipped',
+    desc: 'Collaborative task board + AI team manager for a small team: profiles, skills-based task splitting and shared sessions.',
+    points: [
+      'Per-dev profiles and skills',
+      'AI uses skills to split tasks and set deadlines',
+      'Git-like version control with undo',
+      '5-second sync over PHP, zero-config deploy',
+    ],
+    stack: ['HTML', 'JavaScript', 'PHP', 'Groq'],
+    url: 'https://github.com/PX-VOID/dev-pair',
+  },
+  {
+    n: '09',
     name: 'VOID OSINT',
     kind: 'extraction workspace',
     status: 'active',
@@ -237,47 +303,44 @@ const systems = [
     points: [
       'The transcript is the source of truth',
       'Models process — they never become the authority',
-      'uv workspace · ruff · mypy --strict',
-      'SQLite state + offline-safe tests',
+      'video-intel: multi-AI analysis for YouTube',
+      'uv workspace · ruff · mypy --strict · offline tests',
     ],
     stack: ['Python', 'uv', 'SQLite', 'ruff', 'mypy'],
     url: 'https://github.com/PX-VOID/VOID-OSINT-extractor',
-    stars: 1,
   },
   {
-    n: '06',
-    name: 'modeldoctor',
-    kind: 'AI provider audit',
-    status: 'shipped',
-    desc: 'Probe any AI provider key: list every accessible model with context and pricing, then verify each one with a live 1-token call.',
+    n: '10',
+    name: 'Score AI',
+    kind: 'student exam prep',
+    status: 'frontend',
+    desc: 'The public frontend for Score AI: a static CBSE Class 10 board prep portal with MCQs, sample papers and subject pages.',
     points: [
-      '13+ providers incl. OpenAI, Anthropic, Gemini',
-      'Live latency + test-cost estimates',
-      'CLI and local web UI',
-      'Keys stay between you and the provider',
+      'Practice MCQs, questions and sample papers',
+      'Dark and light themes with a saved preference',
+      'Static HTML deployable on Render',
+      'Not the paper-generation tool',
     ],
-    stack: ['Node.js', 'CLI', 'REST', 'Web UI'],
-    url: 'https://github.com/PX-VOID/modeldoctor',
-    stars: 1,
+    stack: ['HTML', 'CSS', 'JavaScript', 'Render'],
+    url: 'https://github.com/PX-VOID/score-frontend',
   },
   {
-    n: '07',
-    name: 'DevPair',
-    kind: 'realtime collaboration',
-    status: 'shipped',
-    desc: 'Collaborative coding for a small team: real-time pairing, shared sessions and an AI pair programmer.',
+    n: '11',
+    name: 'VOID OS',
+    kind: 'personal Linux build',
+    status: 'personal',
+    desc: 'My own Linux build: Void Linux minimal base — kernel and a small foundation — with the rest layered on top, tuned to one ThinkPad.',
     points: [
-      'Real-time session sharing',
-      'Shared task board',
-      'Groq-backed pair programming',
-      'MIT licensed',
+      'ThinkPad T490 · i7-8th · 16 GB',
+      'runit services + XBPS packages',
+      'Minimal base, deliberate layers',
+      'Where most of my systems work starts',
     ],
-    stack: ['HTML', 'JavaScript', 'PHP', 'Groq'],
-    url: 'https://github.com/PX-VOID/dev-pair',
-    stars: 4,
+    stack: ['Void Linux', 'runit', 'XBPS', 'Linux kernel'],
+    url: 'https://github.com/PX-VOID/void',
   },
   {
-    n: '08',
+    n: '12',
     name: 'ntxt',
     kind: 'private comms',
     status: 'private',
@@ -290,18 +353,161 @@ const systems = [
     ],
     stack: ['JavaScript', 'Firebase', 'WebRTC'],
     url: null,
-    stars: null,
   },
 ];
 
-// Refresh star counts from GitHub where available.
-for (const s of systems) {
-  if (s.url) {
-    const repo = s.url.split('/').pop()?.toLowerCase();
-    if (repo && typeof starsMap[repo] === 'number') s.stars = starsMap[repo];
-  }
-}
+// ---------- all GitHub repositories ----------
+type Repo = {
+  name: string;
+  cats: string[];
+  lang: string;
+  status: string;
+  desc: string;
+  points: string[];
+  url: string;
+  archived?: boolean;
+};
 
+const repos: Repo[] = [
+  {
+    name: 'emma',
+    cats: ['ai'],
+    lang: 'Python',
+    status: 'active',
+    desc: 'Personal AI OS: planning, management, scheduling and a voice assistant on FastAPI with 4-tier memory and local LLMs.',
+    points: ['Working · episodic · semantic · archive memory', 'PySide6 GUI + CLI + wake-word voice', 'Chatterbox TTS with Piper fallback'],
+    url: 'https://github.com/PX-VOID/emma',
+  },
+  {
+    name: 'luna',
+    cats: ['ai'],
+    lang: 'Python',
+    status: 'active',
+    desc: 'Coding and software-engineering agent. Highly customizable, tool calling, agent orchestration, local-first.',
+    points: ['File, shell, search and LSP tools', 'SQLite session persistence', 'Ollama · OpenAI · Anthropic'],
+    url: 'https://github.com/PX-VOID/luna',
+  },
+  {
+    name: 'aqua',
+    cats: ['ai'],
+    lang: 'Python',
+    status: 'active',
+    desc: 'Research and study assistant: quizzes, knowledge capture, literature review, flashcards and web search.',
+    points: ['PDF ingestion + ChromaDB vectors', 'Spaced repetition and citations', 'Privacy-first, locally hosted'],
+    url: 'https://github.com/PX-VOID/aqua',
+  },
+  {
+    name: 'nebula-gtk',
+    cats: ['systems'],
+    lang: 'Rust',
+    status: 'active',
+    desc: 'GTK4/libadwaita frontend for Void Linux package management (XBPS) with Waypoint/Btrfs snapshot integration.',
+    points: ['Native package browse + install', 'Snapshot before system upgrades', 'DBus + Polkit, Rust 1.88+'],
+    url: 'https://github.com/PX-VOID/nebula-gtk',
+  },
+  {
+    name: 'X5-workstation',
+    cats: ['systems'],
+    lang: 'Kotlin · Rust',
+    status: 'v0.12.0',
+    desc: 'Partial OS for Android: a lightweight Linux-style dev environment for restricted devices. Tiling WM, shell, proot tools, snapshots and AI harnesses in one small APK.',
+    points: ['~5.24 MiB APK · arm64 · Android 8+', 'Editable layer with self-heal snapshots', 'Git device sync + bounded AI tasks'],
+    url: 'https://github.com/PX-VOID/X5-workstation',
+  },
+  {
+    name: 'void-reader',
+    cats: ['hardware'],
+    lang: 'C++',
+    status: 'v3',
+    desc: 'ESP32 speed reader: RSVP word-by-word reading on an OLED, Wi-Fi SD card manager, Bluetooth MP3 streaming and a desk robot face.',
+    points: ['128×64 OLED, 6 reading speeds', 'Soft AP upload for .txt and .mp3', '17 animated expressions, 10 effects'],
+    url: 'https://github.com/PX-VOID/void-reader',
+  },
+  {
+    name: 'modeldoctor',
+    cats: ['tools'],
+    lang: 'JavaScript',
+    status: 'shipped',
+    desc: 'Probe any AI provider API key: list all accessible models with stats and verify each one with a live test call.',
+    points: ['14 providers incl. custom gateways', 'Latency and test-cost estimates', 'CLI + local web UI on port 3456'],
+    url: 'https://github.com/PX-VOID/modeldoctor',
+  },
+  {
+    name: 'VOID-OSINT-extractor',
+    cats: ['tools'],
+    lang: 'Python',
+    status: 'active',
+    desc: 'OSINT extraction tools: transcript-first, source-grounded knowledge extraction. One shared environment, launcher and data directory.',
+    points: ['video-intel for YouTube transcripts', 'Models never become the authority', 'Socket-guarded offline tests'],
+    url: 'https://github.com/PX-VOID/VOID-OSINT-extractor',
+  },
+  {
+    name: 'dev-pair',
+    cats: ['tools', 'web'],
+    lang: 'HTML · PHP',
+    status: 'shipped',
+    desc: 'DevPair — collaborative coding tool: real-time pairing, session sharing, task board and an AI team manager.',
+    points: ['Skills-based AI task splitting', 'Version control with undo', 'Two files, any PHP host'],
+    url: 'https://github.com/PX-VOID/dev-pair',
+  },
+  {
+    name: 'score-frontend',
+    cats: ['web'],
+    lang: 'HTML',
+    status: 'static',
+    desc: 'Score AI public frontend — CBSE Class 10 board prep portal. MCQs, sample papers and subject pages.',
+    points: ['Practice + revision flow', 'Dark / light theme', 'Deployable on Render'],
+    url: 'https://github.com/PX-VOID/score-frontend',
+  },
+  {
+    name: 'void',
+    cats: ['web'],
+    lang: 'Astro',
+    status: 'source',
+    desc: 'This portfolio: doctrine, systems and the work I build. Astro + Tailwind, deployed to GitHub Pages.',
+    points: ['Static-first, no heavy client', 'Live GitHub stats at build time', 'You are reading it right now'],
+    url: 'https://github.com/PX-VOID/void',
+  },
+  {
+    name: 'PX-VOID',
+    cats: ['web'],
+    lang: 'Profile',
+    status: 'profile',
+    desc: 'The GitHub profile source of truth: whoami, skills, systems, deep cuts, stack, lineage, manifesto and signal.',
+    points: ['Profile README', 'Links every active project', 'Updated alongside this site'],
+    url: 'https://github.com/PX-VOID/PX-VOID',
+  },
+  {
+    name: 'location-websiste',
+    cats: ['web'],
+    lang: 'HTML',
+    status: 'archived',
+    desc: 'An early HTML location page experiment. Kept public for history; archived.',
+    points: ['Early web experiment', 'Archived repository', 'Two static HTML files'],
+    url: 'https://github.com/PX-VOID/location-websiste',
+    archived: true,
+  },
+];
+
+const filters = [
+  ['all', 'all repos'],
+  ['ai', 'AI systems'],
+  ['systems', 'systems'],
+  ['tools', 'tools'],
+  ['hardware', 'hardware'],
+  ['web', 'web + identity'],
+] as const;
+
+const filterCount = (f: string) => (f === 'all' ? repos.length : repos.filter((r) => r.cats.includes(f)).length);
+
+const stats = [
+  { value: publicRepos, suffix: '', label: 'public repos', note: 'every one on this page' },
+  { value: 12, suffix: '', label: 'systems built', note: 'agents, tools and devices' },
+  { value: 14, suffix: '', label: 'AI providers', note: 'audited by modeldoctor' },
+  { value: 3, suffix: '', label: 'local agents', note: 'Emma · Luna · Aqua' },
+];
+
+// ---------- deep cuts ----------
 const cases = [
   {
     n: '01',
@@ -315,7 +521,7 @@ const cases = [
     ],
     metrics: [
       ['4', 'memory tiers'],
-      ['100%', 'local inference'],
+      ['100%', 'local by default'],
       ['1', 'ThinkPad'],
       ['MIT', 'license'],
     ],
@@ -325,7 +531,7 @@ const cases = [
   {
     n: '02',
     title: 'Package management that can undo itself',
-    desc: 'Nebula puts a native GTK4 face on XBPS and pairs every transaction with a Waypoint/Btrfs snapshot. A bad upgrade becomes a rollback, not a rebuild.',
+    desc: 'Nebula puts a native GTK4 face on XBPS and pairs every upgrade with a Waypoint/Btrfs snapshot. A bad upgrade becomes a rollback, not a rebuild.',
     flow: [
       ['01', 'GTK 4 UI', 'native, libadwaita'],
       ['02', 'XBPS', 'transaction plan'],
@@ -343,6 +549,25 @@ const cases = [
   },
   {
     n: '03',
+    title: 'A partial OS inside a 5 MiB APK',
+    desc: 'X5 turns a restricted Android device into a real workspace. Its own shell, tiling window manager, proot Alpine tools, versioned snapshots and optional AI harnesses — no root, no heavy SDK.',
+    flow: [
+      ['01', 'device', 'Android 8+ · arm64'],
+      ['02', 'shell + WM', 'tiling panes, POSIX sh'],
+      ['03', 'layer', 'editable on top of read-only APK'],
+      ['04', 'snapshots', 'self-heal + git device sync'],
+    ],
+    metrics: [
+      ['5.24 MiB', 'release APK'],
+      ['Phase 12', 'final release'],
+      ['arm64', 'ABI'],
+      ['Apache 2.0', 'license'],
+    ],
+    stack: ['Kotlin', 'Rust', 'proot', 'Alpine', 'Android'],
+    url: 'https://github.com/PX-VOID/X5-workstation',
+  },
+  {
+    n: '04',
     title: 'The transcript is the source of truth',
     desc: 'A transcript-first extraction workspace. Multiple models can read a source, but none of them gets to be the authority on what it said. Every claim stays anchored to the text.',
     flow: [
@@ -362,24 +587,8 @@ const cases = [
   },
 ];
 
-const marqueeRows = [
-  ['Python', 'Rust', 'JavaScript', 'TypeScript', 'Bash', 'SQL', 'HTML / CSS', 'PHP'],
-  ['FastAPI', 'SQLAlchemy', 'SQLite', 'Postgres', 'Supabase', 'Firebase', 'Node.js', 'Astro', 'Tailwind', 'HTMX'],
-  ['Ollama', 'ChromaDB', 'ONNX', 'Vosk', 'Piper', 'WebRTC', 'GTK 4', 'libadwaita', 'XBPS', 'runit', 'Btrfs', 'Docker', 'ESP32', 'Raspberry Pi', 'LoRa'],
-];
-
-const timeline = [
-  ['now', 'VOIDX branch of PX', 'Building the operating layer, the agents, and the people around them.'],
-  ['now', 'PX · III', 'Recombination planned with the other half of PX after a 2.5-year split.'],
-  ['now', 'modeldoctor', 'A provider-key audit tool covering 13+ AI providers, shipped as CLI and local web UI.'],
-  ['recent', 'VOID OSINT extractor', 'Transcript-first, source-grounded extraction workspace with strict typing and offline tests.'],
-  ['recent', 'Local-first AI ecosystem', 'Emma, Luna and Aqua running on one ThinkPad instead of a rented server.'],
-  ['recent', 'Nebula', 'GTK4/libadwaita XBPS frontend with Waypoint/Btrfs snapshot rollback.'],
-  ['earlier', 'PX Organization', 'Two founders, one organization, grown from PS Foundation.'],
-  ['earlier', 'Void Linux', 'runit + XBPS as the daily driver. The start of caring about internals.'],
-];
-
-const principles = [
+// ---------- manifesto (from the GitHub profile README) ----------
+const manifesto = [
   ['Question what exists.', 'Age, popularity and authority are not arguments.'],
   ['Understand before expanding.', 'Small working parts before enormous architectures.'],
   ['Build alternatives.', 'When a tool refuses to be understood, investigate what it replaced.'],
@@ -387,12 +596,43 @@ const principles = [
   ['Separate identity from contribution.', 'The work should be able to speak first.'],
   ['Design for continuity.', 'A system that dies with its creator was a demo.'],
   ['Build without guaranteed meaning.', 'The absence of universal purpose does not prevent deliberate creation.'],
+  ['Create alternatives.', 'When existing tools impose limits, build the better tool.'],
+  ['Protect identity where possible.', 'Identity and contribution do not have to be inseparable.'],
+  ['Develop people.', 'An organization grows through capable members, not headcount.'],
+  ['Separate FUND from BUILD.', 'Resource generation and resource investment are different jobs.'],
+  ['Preserve knowledge.', 'Ideas, research and decisions should survive their moment.'],
+  ['Prefer evidence to certainty.', 'Test hypotheses and keep conclusions revisable.'],
+  ['Respect constraints.', 'Hardware, time, money and people are real design parameters.'],
+  ['Leave systems more capable.', 'Progress is what becomes possible afterward.'],
 ];
+
+const marqueeRows = [
+  ['Python', 'Rust', 'Kotlin', 'C++', 'JavaScript', 'TypeScript', 'Bash', 'SQL', 'HTML / CSS', 'PHP'],
+  ['FastAPI', 'SQLAlchemy', 'SQLite', 'Postgres', 'Supabase', 'Firebase', 'Node.js', 'Astro', 'Tailwind', 'HTMX', 'PySide6'],
+  ['Ollama', 'ChromaDB', 'ONNX', 'Vosk', 'Piper', 'Chatterbox', 'Groq', 'WebRTC', 'GTK 4', 'libadwaita', 'XBPS', 'runit', 'Btrfs', 'Waypoint'],
+  ['Docker', 'proot', 'Alpine', 'ESP32', 'Arduino', 'Raspberry Pi', 'LoRa', 'OpenTelemetry', 'Render'],
+];
+
+const timeline = [
+  ['now', 'X5 workstation — v0.12.0', 'Partial OS for Android reaches its phase 12 final release: tiling WM, shell, snapshots and AI harnesses in one small APK.'],
+  ['now', 'VOID READER v3', 'The ESP32 speed reader grows a personality: 17 animated robot face expressions, music streaming and a Wi-Fi SD manager.'],
+  ['now', 'modeldoctor', 'A provider-key audit tool covering 14 AI providers, shipped as CLI and local web UI.'],
+  ['now', 'VOIDX · PX branch II', 'Building the operating layer, the agents, and the people around them with Pash on the other branch. PX · III recombination is planned.'],
+  ['now', 'Local-first AI ecosystem', 'Emma, Luna and Aqua running on one ThinkPad instead of a rented server — currently connecting them into a second brain.'],
+  ['recent', 'VOID OSINT extractor', 'Transcript-first, source-grounded extraction workspace with strict typing and offline-safe tests.'],
+  ['recent', 'Nebula', 'GTK4/libadwaita XBPS frontend with Waypoint/Btrfs snapshot rollback.'],
+  ['recent', 'Score AI frontend', 'CBSE Class 10 board prep portal: MCQs, sample papers and subject pages as a static site.'],
+  ['recent', 'DevPair', 'Real-time collaborative task board and AI team manager for a small team.'],
+  ['earlier', 'PX Organization', 'Two founders, one organization, grown from PS Foundation.'],
+  ['earlier', 'Void Linux', 'runit + XBPS as the daily driver. The start of caring about internals.'],
+];
+
+const statement = 'I like exploring how systems work, building tools around those ideas, and making technology more useful.';
 ---
 
 <Layout
   title="VOID — systems builder, local-first AI, co-founder of PX"
-  description="VOID — student, systems builder, co-founder of PX. Local-first AI agents, Linux internals, Rust, GTK4 and realtime web. See the systems, skills and proof."
+  description="VOID — student, systems builder, co-founder of PX. Local-first AI agents, Linux internals, Rust, GTK4, X5, VOID READER and every public repo."
 >
   <!-- hero -->
   <section class="hero" data-reveal="scale">
@@ -409,24 +649,33 @@ const principles = [
       </div>
 
       <h1 class="hero-title">
-        <span class="hero-word">VOID</span><span class="hero-dot">.</span>
+        {'VOID'.split('').map((ch, i) => (
+          <span class="hero-letter" style={`--i:${i}`}>{ch}</span>
+        ))}
+        <span class="hero-letter hero-dot" style="--i:4">.</span>
       </h1>
 
-      <div class="mt-9 max-w-2xl">
+      <div class="mt-9 max-w-3xl">
         <p class="hero-lead">
-          I build <em>local-first AI systems</em>, <em>Linux tooling</em> and <em>interfaces that stay out of the
-          way</em>. Co-founder of PX, leader of VOIDX, head of web development at BroniqLabs.
+          I build <em>local-first AI systems</em>, <em>Linux tooling</em> and <em>hardware that does real work</em>.
+          Co-founder of PX, leader of VOIDX, head of web development at BroniqLabs. The other half of PX is Pash.
         </p>
       </div>
 
       <div class="hero-actions">
-        <a href="#skills" class="btn">explore the skills <span aria-hidden="true">↓</span></a>
-        <a href="#systems" class="btn-ghost">selected systems</a>
-        <a href="https://github.com/PX-VOID" target="_blank" rel="noopener" class="btn-ghost">github</a>
-        <a href="mailto:px.void.00@gmail.com" class="btn-ghost">email</a>
+        <a href="#systems" class="btn" data-magnetic>explore the systems <span aria-hidden="true">↓</span></a>
+        <a href="#repos" class="btn-ghost" data-magnetic>all repos</a>
+        <a href="https://github.com/PX-VOID" target="_blank" rel="noopener" class="btn-ghost" data-magnetic>github</a>
+        <a href="mailto:px.void.00@gmail.com" class="btn-ghost" data-magnetic>email</a>
       </div>
 
-      <dl class="hero-facts mt-12">
+      <div class="type-line" aria-live="off">
+        <span class="text-[var(--accent)]">$</span>
+        <span data-type="build things · understand how they work · one ThinkPad · no rented server"></span>
+        <span class="caret" aria-hidden="true"></span>
+      </div>
+
+      <dl class="hero-facts mt-10">
         {[
           ['role', 'co-founder'],
           ['org', 'PX / VOIDX'],
@@ -443,13 +692,13 @@ const principles = [
       <div class="mt-10 flex flex-wrap items-center justify-between gap-6">
         <div class="hero-ticker !mt-0 !border-0 !pt-0">
           <span>currently</span>
+          <b>X5 v0.12.0</b>
+          <span>/</span>
+          <b>VOID READER v3</b>
+          <span>/</span>
           <b>agent orchestration</b>
           <span>/</span>
           <b>Void Linux</b>
-          <span>/</span>
-          <b>Rust + GTK4</b>
-          <span>/</span>
-          <b>transcript-first extraction</b>
         </div>
         <a href="#about" class="scroll-cue">scroll to decode <span aria-hidden="true">↓</span></a>
       </div>
@@ -493,21 +742,24 @@ const principles = [
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div class="self-start lg:sticky lg:top-28" data-reveal="left">
           <p class="label mb-5">operating principle</p>
-          <h3 class="display text-4xl text-[var(--fg)] sm:text-5xl">
+          <h3 class="display text-5xl text-[var(--fg)] sm:text-6xl">
             Working code first.<br />
             <span class="text-[var(--fg-3)]">Theory second.</span>
           </h3>
-          <p class="mt-6 max-w-md text-sm leading-relaxed text-[var(--fg-2)]">
+          <p class="mt-6 max-w-md text-base leading-relaxed text-[var(--fg-2)] sm:text-lg">
             I prefer lightweight, inspectable, open systems over heavy defaults. Most of my work sits between AI
             systems and Linux internals: agents that run on my own machine, tools that replace something I found too
             heavy, and experiments that teach me how the thing actually works.
           </p>
-          <div class="mt-8 border border-[var(--line)] bg-[var(--bg-2)] p-5">
-            <p class="font-mono text-[11px] leading-relaxed text-[var(--fg-2)]">
+          <div class="mt-8 border border-[var(--line)] bg-[var(--bg-2)] p-5" data-tilt>
+            <p class="font-mono text-xs leading-relaxed text-[var(--fg-2)] sm:text-sm">
               “If a tool limits me for no reason, I want to know what is underneath it.”
             </p>
             <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--fg-3)]">~/.void</p>
           </div>
+          <p class="mt-8 font-mono text-[11px] uppercase leading-relaxed tracking-[0.22em] text-[var(--fg-3)]">
+            the void is not absence. it is the room left for what does not exist yet.
+          </p>
         </div>
 
         <div>
@@ -518,13 +770,15 @@ const principles = [
               — tools, notes, organizations, and the people who can keep them running without me in the room.
             </p>
             <p>
-              I run my own Linux build: commercial <strong>Void Linux</strong> as a super-minimal base — the kernel and
-              a small foundation — with the rest of the system layered on top, the same way Ubuntu is built on Debian.
-              That build is where most of my systems work starts.
+              I run my own Linux build, <strong>VOID OS</strong>: commercial <strong>Void Linux</strong> as a
+              super-minimal base — the kernel and a small foundation — with the rest of the system layered on top, the
+              same way Ubuntu is built on Debian. That build is where most of my systems work starts.
             </p>
             <p>
-              I also head web development at <strong>BroniqLabs</strong> and built
-              <a href="https://broniqlabs.com" target="_blank" rel="noopener">broniqlabs.com</a>.
+              I lead <strong>VOIDX</strong>, one half of PX. My co-founder <strong>Pash</strong> leads the other half.
+              I'm also head of web development at <strong>BroniqLabs</strong> and built
+              <a href="https://broniqlabs.com" target="_blank" rel="noopener">broniqlabs.com</a>. I'm currently building
+              the second brain that connects Emma, Luna and Aqua without collapsing them together.
             </p>
           </div>
 
@@ -535,43 +789,45 @@ const principles = [
               <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
               <span class="ml-2 font-mono text-[9px] tracking-[0.2em] text-[var(--fg-3)]">~/.void</span>
             </div>
-            <pre class="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed text-[var(--fg-2)]"><code>{`role      student · systems builder · co-founder
-org       PX  →  VOIDX (the half I lead)
-os        personal Linux · Void minimal base · kernel
+            <pre class="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed text-[var(--fg-2)] sm:text-[13px]"><code>{`role      student · systems builder · co-founder
+org       PX  →  VOIDX (the half I lead); Pash has the other half
+os        personal Linux · Void minimal base · VOID OS
 machine   ThinkPad T490 · i7-8th · 16 GB
-focus     local-first AI · Linux internals · Rust
-builds    agents · native tools · realtime web
+focus     local-first AI · Linux internals · Rust · hardware
+builds    agents · native tools · Android partial OS · ESP32 devices · realtime web
+current   X5 v0.12.0 · VOID READER v3 · second brain for Emma/Luna/Aqua
 principle understand the mechanism, then replace it`}</code></pre>
           </div>
         </div>
       </div>
 
+      <p class="scrub-line" data-words data-reveal>
+        {statement.split(' ').map((w) => (
+          <span class="hl-word">{w}{' '}</span>
+        ))}
+      </p>
+
       <div class="mt-16" data-reveal>
-        <div class="mb-5 flex items-end justify-between gap-4">
-          <p class="label">doctrine · how I work</p>
-          <span class="hidden font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--fg-3)] sm:block">
-            07 rules
-          </span>
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <p class="label">manifesto · 15 rules from the profile readme</p>
+          <a
+            href="https://github.com/PX-VOID"
+            target="_blank"
+            rel="noopener"
+            class="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-3)] transition-colors hover:text-[var(--accent)]"
+          >
+            read it on github ↗
+          </a>
         </div>
-        <ol class="grid grid-cols-1 gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
-          {principles.map(([title, body], i) => (
-            <li class="group bg-[var(--bg)] p-5 transition-colors duration-300 hover:bg-[var(--bg-2)]">
+        <ol class="manifesto-grid">
+          {manifesto.map(([title, body], i) => (
+            <li class="manifesto-item">
               <span class="font-mono text-[10px] text-[var(--accent)]">{String(i + 1).padStart(2, '0')}</span>
-              <p class="mt-3 text-sm text-[var(--fg-2)]">
+              <p class="mt-3 text-base leading-relaxed text-[var(--fg-2)]">
                 <strong class="font-normal text-[var(--fg)]">{title}</strong> {body}
               </p>
             </li>
           ))}
-          <li class="flex items-center bg-[var(--bg)] p-5">
-            <a
-              href="https://github.com/PX-VOID/void#readme"
-              target="_blank"
-              rel="noopener"
-              class="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-3)] transition-colors hover:text-[var(--accent)]"
-            >
-              read the long version ↗
-            </a>
-          </li>
         </ol>
       </div>
     </div>
@@ -589,11 +845,11 @@ principle understand the mechanism, then replace it`}</code></pre>
       </div>
 
       <div class="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end" data-reveal>
-        <h3 class="display max-w-2xl text-4xl text-[var(--fg)] sm:text-5xl lg:text-6xl">
+        <h3 class="section-intro">
           Not a list of logos.<br />
           <span class="text-[var(--fg-3)]">A list of things I can ship.</span>
         </h3>
-        <p class="max-w-md text-sm leading-relaxed text-[var(--fg-3)] lg:justify-self-end">
+        <p class="max-w-md text-base leading-relaxed text-[var(--fg-3)] lg:justify-self-end">
           Every category below is backed by a repository you can open. The meters are honest tiers — core, working,
           familiar — not a personality test.
         </p>
@@ -605,10 +861,10 @@ principle understand the mechanism, then replace it`}</code></pre>
             <div class="skill-top">
               <span class="skill-glyph" aria-hidden="true">{skill.glyph}</span>
               <span class="font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--fg-3)]">
-                {String(i + 1).padStart(2, '0')} / 06
+                {String(i + 1).padStart(2, '0')} / 07
               </span>
             </div>
-            <h4 class="skill-title">{skill.title}</h4>
+            <h4 class="skill-title text-2xl">{skill.title}</h4>
             <p class="skill-desc">{skill.desc}</p>
 
             <div class="skill-list">
@@ -616,7 +872,7 @@ principle understand the mechanism, then replace it`}</code></pre>
                 <div class="skill-row">
                   <div>
                     <div class="flex items-baseline justify-between gap-3">
-                      <span class="skill-name">{name}</span>
+                      <span class="skill-name text-xs">{name}</span>
                       <span class="skill-tier">{tier}</span>
                     </div>
                     <div class="meter" aria-hidden="true">
@@ -669,7 +925,7 @@ principle understand the mechanism, then replace it`}</code></pre>
       <div class="systems-viewport">
         <div class="systems-track" data-systems-track>
           {systems.map((s) => (
-            <article class="sys-card">
+            <article class="sys-card tilt" data-tilt>
               <div class="flex items-center justify-between gap-3">
                 <span class="sys-index">{s.n}</span>
                 <span class="chip chip-accent">{s.status}</span>
@@ -677,7 +933,7 @@ principle understand the mechanism, then replace it`}</code></pre>
 
               <div class="mt-6">
                 <span class="sys-kind">{s.kind}</span>
-                <h3 class="sys-name">{s.name}</h3>
+                <h3 class="sys-name" data-scramble>{s.name}</h3>
                 <p class="sys-desc">{s.desc}</p>
               </div>
 
@@ -701,37 +957,33 @@ principle understand the mechanism, then replace it`}</code></pre>
                 ) : (
                   <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-3)]">private build</span>
                 )}
-                {s.stars !== null && (
-                  <span class="font-mono text-[10px] text-[var(--fg-3)]" aria-label={`${s.stars} stars`}>
-                    ★ {s.stars}
-                  </span>
-                )}
               </div>
             </article>
           ))}
 
           <article class="sys-card !bg-[var(--accent-soft)]">
             <div class="flex items-center justify-between gap-3">
-              <span class="sys-index">09</span>
+              <span class="sys-index">13</span>
               <span class="chip chip-accent">more</span>
             </div>
             <div class="mt-6">
-              <span class="sys-kind">the rest of the bench</span>
+              <span class="sys-kind">every repo, listed</span>
               <h3 class="sys-name">{publicRepos} public repos.</h3>
               <p class="sys-desc">
-                Score, VOIDX OS, the personal Linux build and the experiments that did not fit on this page. The
-                source is the portfolio.
+                Emma, Luna, Aqua, Nebula, X5, VOID READER, modeldoctor, DevPair, VOID OSINT, Score AI, this site and
+                the rest. The next section lists every single one with filters.
               </p>
             </div>
             <ul class="sys-points">
-              <li>score — CBSE Class 10 prep portal</li>
-              <li>VOIDX OS — the organization's operating layer</li>
-              <li>personal Void Linux build + dotfiles</li>
-              <li>hardware bench: ESP32, Arduino, Pi, LoRa</li>
+              <li>all 13 repositories on GitHub</li>
+              <li>filter by AI, systems, tools, hardware, web</li>
+              <li>grouped by system, tool and hardware</li>
+              <li>browse the raw source on GitHub</li>
             </ul>
             <div class="sys-foot">
+              <a href="#repos" class="sys-link">jump to the index <span aria-hidden="true">↓</span></a>
               <a href="https://github.com/PX-VOID?tab=repositories" target="_blank" rel="noopener" class="sys-link">
-                browse github <span aria-hidden="true">↗</span>
+                github <span aria-hidden="true">↗</span>
               </a>
             </div>
           </article>
@@ -741,17 +993,91 @@ principle understand the mechanism, then replace it`}</code></pre>
       <div class="systems-progress" aria-hidden="true"><i data-systems-progress></i></div>
       <div class="systems-hint">
         <span>scroll to move sideways</span>
-        <span data-systems-count>08 systems + more</span>
+        <span data-systems-count>12 systems + every repo</span>
       </div>
     </div>
   </section>
 
-  <!-- 04 deep cuts -->
-  <section id="cuts" class="section section-line">
+  <!-- 04 repos -->
+  <section id="repos" class="section section-line">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div class="section-heading">
           <span class="section-index">04</span>
+          <h2 class="section-title">repos</h2>
+        </div>
+        <span class="section-note">every public repository · filter it</span>
+      </div>
+
+      <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end" data-reveal>
+        <h3 class="section-intro">
+          The whole bench.<br />
+          <span class="text-[var(--fg-3)]">Nothing hidden in a folder.</span>
+        </h3>
+        <p class="max-w-lg text-base leading-relaxed text-[var(--fg-3)] lg:justify-self-end">
+          All {repos.length} public repositories on GitHub, with what each one actually is. Pick a filter to cut the
+          list. Every card opens the source.
+        </p>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter repositories" data-reveal>
+        {filters.map(([key, label], i) => (
+          <button
+            type="button"
+            class={`filter-btn ${i === 0 ? 'is-active' : ''}`}
+            data-filter={key}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {label} <span class="count">{filterCount(key)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="repo-grid">
+        {repos.map((r, i) => (
+          <div class="repo-item" data-cat={r.cats.join(' ')} data-reveal style={`--d:${i % 3}`}>
+            <article class="repo-card tilt" data-tilt>
+              <div class="repo-top">
+                <h4 class="repo-name" data-scramble>{r.name}</h4>
+                <span class={`status-pill ${r.archived ? 'dim' : ''}`}>{r.status}</span>
+              </div>
+              <div class="mt-2 flex items-center justify-between gap-3">
+                <span class="repo-lang">{r.lang}</span>
+              </div>
+              <p class="repo-desc">{r.desc}</p>
+              <ul class="repo-points">
+                {r.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+              <div class="repo-foot">
+                <a href={r.url} target="_blank" rel="noopener" class="sys-link">
+                  open source <span aria-hidden="true">↗</span>
+                </a>
+                <span class="repo-meta">PX-VOID/{r.name}</span>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-5" data-reveal>
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-3)]">
+          private projects (ntxt, internal VOIDX work) stay off this list
+        </p>
+        <a href="https://github.com/PX-VOID?tab=repositories" target="_blank" rel="noopener" class="btn-ghost !px-4 !py-2" data-magnetic>
+          browse on github ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 deep cuts -->
+  <section id="cuts" class="section section-line">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="section-heading">
+          <span class="section-index">05</span>
           <h2 class="section-title">deep cuts</h2>
         </div>
         <span class="section-note">how the systems actually work</span>
@@ -763,10 +1089,10 @@ principle understand the mechanism, then replace it`}</code></pre>
             <div class="case-inner">
               <div class="case-head">
                 <div>
-                  <span class="font-mono text-[10px] tracking-[0.22em] text-[var(--accent)]">{c.n} / 03</span>
-                  <h3 class="case-title">{c.title}</h3>
+                  <span class="font-mono text-[10px] tracking-[0.22em] text-[var(--accent)]">{c.n} / 04</span>
+                  <h3 class="case-title text-3xl sm:text-4xl">{c.title}</h3>
                 </div>
-                <a href={c.url} target="_blank" rel="noopener" class="btn-ghost !px-3 !py-2">
+                <a href={c.url} target="_blank" rel="noopener" class="btn-ghost !px-3 !py-2" data-magnetic>
                   source ↗
                 </a>
               </div>
@@ -815,19 +1141,19 @@ principle understand the mechanism, then replace it`}</code></pre>
     </div>
   </section>
 
-  <!-- 05 stack -->
+  <!-- 06 stack -->
   <section id="stack" class="section section-line">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div class="section-heading">
-          <span class="section-index">05</span>
+          <span class="section-index">06</span>
           <h2 class="section-title">stack</h2>
         </div>
         <span class="section-note">hover to pause</span>
       </div>
 
       <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto] lg:items-end" data-reveal>
-        <h3 class="display max-w-2xl text-4xl text-[var(--fg)] sm:text-5xl">
+        <h3 class="section-intro">
           Chosen for leverage.<br />
           <span class="text-[var(--fg-3)]">Kept because it works.</span>
         </h3>
@@ -857,65 +1183,87 @@ principle understand the mechanism, then replace it`}</code></pre>
     </div>
 
     <div class="wrap mt-10" data-reveal>
-      <div class="grid grid-cols-1 gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
         {[
-          ['languages', 'Python · Rust · JavaScript · TypeScript · Bash · SQL · HTML/CSS · PHP'],
-          ['systems', 'Void Linux · runit · XBPS · glibc · GTK 4 · Btrfs · Docker'],
-          ['ai + data', 'Ollama · local LLMs · tool calling · agents · RAG · ChromaDB · ONNX'],
-          ['web + hardware', 'Astro · Tailwind · HTMX · WebRTC · Firebase · ESP32 · Pi · LoRa'],
+          ['languages', 'Python · Rust · Kotlin · C++ · JavaScript · TypeScript · Bash · SQL · HTML/CSS · PHP'],
+          ['systems', 'Void Linux · runit · XBPS · glibc · GTK 4 · Btrfs · Waypoint · Docker · proot'],
+          ['ai + data', 'Ollama · local LLMs · tool calling · agents · RAG · ChromaDB · ONNX · Vosk · Piper'],
+          ['web + realtime', 'Astro · Tailwind · HTMX · WebRTC · Firebase · Groq · Node.js'],
+          ['hardware', 'ThinkPad T490 · ESP32 · SSD1306 OLED · Arduino · Raspberry Pi · LoRa'],
         ].map(([k, v]) => (
           <div class="bg-[var(--bg)] p-5">
             <div class="label mb-2">{k}</div>
-            <p class="font-mono text-[10.5px] leading-relaxed text-[var(--fg-2)]">{v}</p>
+            <p class="font-mono text-[11px] leading-relaxed text-[var(--fg-2)]">{v}</p>
           </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 06 lineage -->
+  <!-- 07 lineage -->
   <section id="lineage" class="section section-line">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div class="section-heading">
-          <span class="section-index">06</span>
+          <span class="section-index">07</span>
           <h2 class="section-title">lineage</h2>
         </div>
-        <span class="section-note">PX is two halves</span>
+        <span class="section-note">PX is two halves · Pash and VOID</span>
       </div>
 
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
         <div class="prose-dim" data-reveal="left">
           <p>
-            <strong>PX is two halves. VOIDX is mine.</strong>
+            <strong>PX is two halves. VOIDX is mine. Pash has the other.</strong>
           </p>
           <p>
-            PX began as PS Foundation and became PX Organization — built by two founders who had worked together for
-            years. When one of them left for college, the split was not an ending. It was a
-            <strong>2.5-year time skip</strong>: two founders, two branches, growing separately on purpose, each
-            proving the model on their own terms.
+            PX began as <strong>PS Foundation</strong> and became <strong>PX Organization</strong> — built by two
+            founders who had worked together for years. When one of them left for college, the split was not an ending.
+            It was a <strong>2.5-year time skip</strong>: two founders, two branches, growing separately on purpose,
+            each proving the model on their own terms.
           </p>
           <p>
             I lead <strong>VOIDX</strong> — half of PX, not a side project and not a sub-brand. The other half runs
-            under <strong>Pash</strong>. The recombination is already planned: not a merger back into the old shape,
-            but a <strong>third variant</strong> — the version that only exists because both halves grew up first.
+            under <strong>Pash</strong> (<a href="https://github.com/PXPrashantYadav" target="_blank" rel="noopener">PXPrashantYadav</a>).
+            The recombination is already planned: not a merger back into the old shape, but a
+            <strong>third variant</strong> — PX · III, the version that only exists because both halves grew up first.
           </p>
-          <div class="branch-grid mt-7">
-            {[
-              ['I', 'Pash · first branch'],
-              ['II', 'VOIDX · my half'],
-              ['III', 'PX · planned'],
-            ].map(([n, label]) => (
-              <div class="branch">
-                <b>{n}</b>
-                <span>{label}</span>
-              </div>
-            ))}
+          <div class="branch-cards">
+            <div class="branch-card">
+              <span class="branch-role">branch I</span>
+              <h4>Pash</h4>
+              <p>
+                Co-founder of PX and lead of the first branch. B.Tech CSE student, learning C, C++ and DSA, building
+                web projects.
+              </p>
+              <a href="https://github.com/PXPrashantYadav" target="_blank" rel="noopener">github ↗</a>
+            </div>
+            <div class="branch-card is-void">
+              <span class="branch-role">branch II</span>
+              <h4>VOIDX</h4>
+              <p>
+                My half — 50% of PX. Systems, AI, Linux, hardware and every project on this page.
+              </p>
+              <a href="https://voidx-e4d9e.web.app" target="_blank" rel="noopener">voidx site ↗</a>
+            </div>
+            <div class="branch-card">
+              <span class="branch-role">branch III</span>
+              <h4>PX · III</h4>
+              <p>
+                Planned recombination of both branches. Not a return — a version built by two people who grew up
+                separately first.
+              </p>
+              <a href="https://voidx-e4d9e.web.app/projects.html" target="_blank" rel="noopener">voidx projects ↗</a>
+            </div>
           </div>
         </div>
 
         <div class="lineage-card" data-reveal="scale">
-          <img src={asset('assets/lineage.svg')} alt="PX lineage diagram: PS Foundation to PX to two branches to planned PX III" class="w-full" />
+          <img
+            src={asset('assets/lineage.svg')}
+            alt="PX lineage diagram: PS Foundation to PX, split into Pash's branch I and VOIDX branch II, planned recombination into PX III"
+            class="w-full"
+          />
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
             <span class="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--fg-3)]">ps foundation → px → iii</span>
             <a
@@ -932,12 +1280,12 @@ principle understand the mechanism, then replace it`}</code></pre>
     </div>
   </section>
 
-  <!-- 07 signal -->
+  <!-- 08 signal -->
   <section id="signal" class="section section-line">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div class="section-heading">
-          <span class="section-index">07</span>
+          <span class="section-index">08</span>
           <h2 class="section-title">signal</h2>
           <span class="live-dot ml-1" aria-label="live"></span>
         </div>
@@ -945,7 +1293,7 @@ principle understand the mechanism, then replace it`}</code></pre>
       </div>
 
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_auto]">
-        <div class="timeline max-w-3xl">
+        <div class="timeline max-w-3xl" data-timeline>
           {timeline.map(([when, what, desc], i) => (
             <div class="timeline-item" data-reveal style={`--d:${i % 4}`}>
               <span class="timeline-when">{when}</span>
@@ -957,11 +1305,13 @@ principle understand the mechanism, then replace it`}</code></pre>
           ))}
         </div>
 
-        <aside class="hidden w-56 shrink-0 lg:block" data-reveal="left">
+        <aside class="hidden w-60 shrink-0 lg:block" data-reveal="left">
           <p class="label mb-3">sources</p>
           <div class="space-y-2">
             {[
               ['voidx', 'https://voidx-e4d9e.web.app'],
+              ['voidx projects', 'https://voidx-e4d9e.web.app/projects.html'],
+              ['pash', 'https://github.com/PXPrashantYadav'],
               ['broniq labs', 'https://broniqlabs.com'],
               ['pxhyperclutch', 'https://pxhyperclutch.site'],
               ['github', 'https://github.com/PX-VOID'],
@@ -976,24 +1326,42 @@ principle understand the mechanism, then replace it`}</code></pre>
               </a>
             ))}
           </div>
-          <p class="mt-6 text-xs leading-relaxed text-[var(--fg-3)]">
+          <p class="mt-6 text-sm leading-relaxed text-[var(--fg-3)]">
             Open to collaborations, research, and problems worth understanding.
           </p>
         </aside>
       </div>
+
+      <div class="now-grid" data-reveal>
+        <div class="now-card">
+          <span class="label">currently building</span>
+          <h4>X5 workstation</h4>
+          <p>A partial OS for Android at phase 12, v0.12.0. Tiling panes, proot tools, snapshots and AI harnesses.</p>
+        </div>
+        <div class="now-card">
+          <span class="label">currently building</span>
+          <h4>VOID READER v3</h4>
+          <p>The ESP32 desk robot: 17 expressions, speed reading on an OLED, music and a Wi-Fi SD card manager.</p>
+        </div>
+        <div class="now-card">
+          <span class="label">currently building</span>
+          <h4>The second brain</h4>
+          <p>Connecting Emma, Luna and Aqua without collapsing them. One local-first ecosystem on a ThinkPad.</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 08 contact -->
+  <!-- 09 contact -->
   <section id="contact" class="contact section-line">
     <div class="contact-glow" aria-hidden="true"></div>
     <div class="wrap relative z-10">
       <div class="mb-8 flex items-center gap-3" data-reveal>
-        <span class="section-index">08</span>
+        <span class="section-index">09</span>
         <span class="label">contact</span>
       </div>
 
-      <h2 class="contact-title max-w-5xl" data-reveal>
+      <h2 class="contact-title max-w-5xl" data-reveal="blur">
         Build something<br />
         that outlives<br />
         the conversation<span>.</span>
@@ -1001,14 +1369,14 @@ principle understand the mechanism, then replace it`}</code></pre>
 
       <div class="mt-12 grid grid-cols-1 gap-10 border-t border-[var(--line)] pt-8 lg:grid-cols-[1fr_auto] lg:items-end" data-reveal>
         <div>
-          <p class="max-w-lg text-[var(--fg-2)]">
+          <p class="max-w-lg text-lg leading-relaxed text-[var(--fg-2)]">
             Open to collaborations, research, and problems worth understanding. Email is the reliable channel. The
             source is on GitHub.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <a href="mailto:px.void.00@gmail.com" class="btn">px.void.00@gmail.com</a>
-            <a href="https://github.com/PX-VOID" target="_blank" rel="noopener" class="btn-ghost">github</a>
-            <a href="https://github.com/PX-VOID/void" target="_blank" rel="noopener" class="btn-ghost">this site's source</a>
+            <a href="mailto:px.void.00@gmail.com" class="btn" data-magnetic>px.void.00@gmail.com</a>
+            <a href="https://github.com/PX-VOID" target="_blank" rel="noopener" class="btn-ghost" data-magnetic>github</a>
+            <a href="https://github.com/PX-VOID/void" target="_blank" rel="noopener" class="btn-ghost" data-magnetic>this site's source</a>
           </div>
         </div>
 
@@ -1016,7 +1384,9 @@ principle understand the mechanism, then replace it`}</code></pre>
           <a href="https://broniqlabs.com" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">broniq labs ↗</a>
           <a href="https://pxhyperclutch.site" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">pxhyperclutch ↗</a>
           <a href="https://voidx-e4d9e.web.app" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">voidx ↗</a>
+          <a href="https://github.com/PXPrashantYadav" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">pash ↗</a>
           <a href="https://github.com/PX-VOID?tab=repositories" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">repositories ↗</a>
+          <a href="https://px-void.github.io/void" target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">this site ↗</a>
         </div>
       </div>
     </div>
@@ -1026,6 +1396,7 @@ principle understand the mechanism, then replace it`}</code></pre>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = window.matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)');
 
+    // ---------- horizontal systems scroll ----------
     const section = document.querySelector<HTMLElement>('[data-systems]');
     const track = document.querySelector<HTMLElement>('[data-systems-track]');
     const bar = document.querySelector<HTMLElement>('[data-systems-progress]');
@@ -1079,5 +1450,75 @@ principle understand the mechanism, then replace it`}</code></pre>
     if (reduceMotion.matches && section) {
       section.style.height = '';
     }
+
+    // ---------- typewriter line ----------
+    const typeEl = document.querySelector<HTMLElement>('[data-type]');
+    if (typeEl) {
+      const phrases = [
+        'build things · understand how they work · one ThinkPad · no rented server',
+        'local-first AI · Linux internals · Rust · hardware',
+        'co-founder of PX · VOIDX lead · Pash on the other branch',
+        'currently: X5 v0.12.0 · VOID READER v3 · the second brain',
+      ];
+      const fallback = typeEl.dataset.type || phrases[0];
+
+      if (reduceMotion.matches) {
+        typeEl.textContent = fallback;
+      } else {
+        let p = 0;
+        let i = 0;
+        let deleting = false;
+
+        const tick = () => {
+          const full = phrases[p];
+          if (!deleting) {
+            i += 1;
+            typeEl.textContent = full.slice(0, i);
+            if (i >= full.length) {
+              deleting = true;
+              window.setTimeout(tick, 1900);
+              return;
+            }
+            window.setTimeout(tick, 38 + Math.random() * 34);
+          } else {
+            i -= 1;
+            typeEl.textContent = full.slice(0, i);
+            if (i <= 0) {
+              deleting = false;
+              p = (p + 1) % phrases.length;
+              window.setTimeout(tick, 380);
+              return;
+            }
+            window.setTimeout(tick, 18);
+          }
+        };
+        window.setTimeout(tick, 900);
+      }
+    }
+
+    // ---------- repo filters ----------
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const repoItems = Array.from(document.querySelectorAll<HTMLElement>('.repo-item'));
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter || 'all';
+        filterBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        repoItems.forEach((item) => {
+          const cats = (item.dataset.cat || '').split(' ');
+          const show = filter === 'all' || cats.includes(filter);
+          item.classList.toggle('is-hidden', !show);
+          item.classList.remove('pop');
+          if (show) {
+            void item.offsetWidth;
+            item.classList.add('pop');
+          }
+        });
+      });
+    });
   </script>
 </Layout>

@@ -21,8 +21,9 @@ const nav = [
   ['01', 'about', '#about'],
   ['02', 'skills', '#skills'],
   ['03', 'systems', '#systems'],
-  ['04', 'stack', '#stack'],
-  ['05', 'signal', '#signal'],
+  ['04', 'repos', '#repos'],
+  ['05', 'lineage', '#lineage'],
+  ['06', 'signal', '#signal'],
 ];
 ---
 
@@ -58,6 +59,7 @@ const nav = [
     <div class="grid-bg" aria-hidden="true"></div>
     <div class="spotlight" aria-hidden="true"></div>
     <div class="noise" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><i></i></div>
     <div class="scroll-progress" aria-hidden="true"><i data-scroll-progress></i></div>
 
     <header class="site-header">
@@ -110,6 +112,7 @@ const nav = [
         </span>
         <div class="flex items-center gap-5">
           <a href="https://github.com/PX-VOID/void" target="_blank" rel="noopener" class="nav-link">source</a>
+          <a href="https://github.com/PXPrashantYadav" target="_blank" rel="noopener" class="nav-link">pash</a>
           <a href="#main" class="nav-link">top ↑</a>
         </div>
       </div>
@@ -232,6 +235,140 @@ const nav = [
           { passive: true }
         );
       }
+
+      // cursor ring follower
+      const ring = document.querySelector<HTMLElement>('.cursor-ring');
+      if (ring && finePointer.matches && !reduceMotion.matches) {
+        let rx = window.innerWidth / 2;
+        let ry = window.innerHeight / 2;
+        let tx = rx;
+        let ty = ry;
+        let ringFrame = 0;
+
+        const loop = () => {
+          rx += (tx - rx) * 0.16;
+          ry += (ty - ry) * 0.16;
+          ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+          ringFrame = requestAnimationFrame(loop);
+        };
+
+        window.addEventListener(
+          'pointermove',
+          (event) => {
+            tx = event.clientX;
+            ty = event.clientY;
+            ring.classList.add('is-on');
+            if (!ringFrame) ringFrame = requestAnimationFrame(loop);
+          },
+          { passive: true }
+        );
+
+        const interactive = 'a, button, [data-tilt], [data-scramble], summary, input';
+        document.querySelectorAll(interactive).forEach((el) => {
+          el.addEventListener('pointerenter', () => ring.classList.add('is-grow'));
+          el.addEventListener('pointerleave', () => ring.classList.remove('is-grow'));
+        });
+      }
+
+      // magnetic buttons
+      if (finePointer.matches && !reduceMotion.matches) {
+        document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+          el.addEventListener('pointermove', (event) => {
+            const rect = el.getBoundingClientRect();
+            const x = event.clientX - (rect.left + rect.width / 2);
+            const y = event.clientY - (rect.top + rect.height / 2);
+            el.style.setProperty('--mx-off', `${x * 0.16}px`);
+            el.style.setProperty('--my-off', `${y * 0.16}px`);
+          });
+          el.addEventListener('pointerleave', () => {
+            el.style.setProperty('--mx-off', '0px');
+            el.style.setProperty('--my-off', '0px');
+          });
+        });
+      }
+
+      // tilt cards
+      if (finePointer.matches && !reduceMotion.matches) {
+        document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+          el.addEventListener('pointermove', (event) => {
+            const rect = el.getBoundingClientRect();
+            const px = (event.clientX - rect.left) / rect.width - 0.5;
+            const py = (event.clientY - rect.top) / rect.height - 0.5;
+            el.style.setProperty('--ry', `${px * 7}deg`);
+            el.style.setProperty('--rx', `${-py * 7}deg`);
+            el.style.setProperty('--glare-x', `${(px + 0.5) * 100}%`);
+            el.style.setProperty('--glare-y', `${(py + 0.5) * 100}%`);
+          });
+          el.addEventListener('pointerleave', () => {
+            el.style.setProperty('--ry', '0deg');
+            el.style.setProperty('--rx', '0deg');
+          });
+        });
+      }
+
+      // text scramble on hover
+      if (finePointer.matches && !reduceMotion.matches) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&';
+        document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
+          const original = el.textContent || '';
+          let frame = 0;
+          let timer = 0;
+          el.addEventListener('pointerenter', () => {
+            if (timer) return;
+            let step = 0;
+            const total = original.length;
+            timer = window.setInterval(() => {
+              step += 1;
+              const revealed = Math.floor((step / (total * 2 + 6)) * total);
+              el.textContent = original
+                .split('')
+                .map((c, i) => {
+                  if (c === ' ' || i < revealed) return c;
+                  return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join('');
+              if (step >= total * 2 + 6) {
+                window.clearInterval(timer);
+                timer = 0;
+                el.textContent = original;
+              }
+            }, 34);
+            frame += 1;
+            if (frame < 0) el.textContent = original;
+          });
+        });
+      }
+
+      // scroll-scrubbed word highlight
+      const scrubEls = Array.from(document.querySelectorAll<HTMLElement>('[data-words]'));
+      const updateScrub = () => {
+        if (reduceMotion.matches) return;
+        scrubEls.forEach((el) => {
+          const words = Array.from(el.querySelectorAll<HTMLElement>('.hl-word'));
+          const rect = el.getBoundingClientRect();
+          const total = rect.height + window.innerHeight * 0.35;
+          const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - rect.top) / total));
+          const count = Math.round(progress * words.length);
+          words.forEach((w, i) => w.classList.toggle('lit', i < count));
+        });
+      };
+      window.addEventListener('scroll', updateScrub, { passive: true });
+      window.addEventListener('resize', updateScrub, { passive: true });
+      updateScrub();
+
+      // timeline draw-in progress
+      const timelines = Array.from(document.querySelectorAll<HTMLElement>('[data-timeline]'));
+      const updateTimeline = () => {
+        if (reduceMotion.matches) return;
+        timelines.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - rect.top) / (rect.height * 0.9)));
+          el.style.setProperty('--tl', String(progress));
+        });
+      };
+      window.addEventListener('scroll', updateTimeline, { passive: true });
+      window.addEventListener('resize', updateTimeline, { passive: true });
+      updateTimeline();
     </script>
   </body>
 </html>
